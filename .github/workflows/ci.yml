@@ -91,7 +91,7 @@ jobs:
           exit 1
       - name: Run backend test suite in Docker (test-backend profile)
         run: |
-          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend
+          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend php artisan test --parallel
       - name: Collect logs on failure
         if: failure()
         run: docker compose -f "$COMPOSE_FILE" logs --tail=200
@@ -138,7 +138,7 @@ jobs:
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
       - name: Run Pint in Docker (test-backend profile)
         run: |
-          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "composer install --no-interaction && ./vendor/bin/pint --test"
+          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --test"
 
   stan:
     name: Static analysis (PHPStan)
@@ -155,7 +155,7 @@ jobs:
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
       - name: Run PHPStan in Docker (test-backend profile)
         run: |
-          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "composer install --no-interaction && ./vendor/bin/phpstan analyse"
+          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse"
 
   audit:
     name: Dependency audit
@@ -172,7 +172,7 @@ jobs:
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
       - name: Composer audit in Docker (test-backend profile)
         run: |
-          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "composer install --no-interaction && composer audit --locked"
+          docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend composer audit --locked
       - name: NPM audit in Docker (test-frontend profile)
         run: |
           docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend npm audit --audit-level=high

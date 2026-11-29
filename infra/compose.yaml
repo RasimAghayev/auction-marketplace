@@ -616,8 +616,7 @@ services:
     image: ${REGISTRY:-local}/auction-test-backend:${TAG:-latest}
     container_name: auction-test-backend
     profiles: ["testing", "backend-test"]
-    command: >
-      sh -c "composer install --no-interaction && php artisan test --parallel"
+    command: php artisan test --parallel
     environment:
       - APP_ENV=testing
       - APP_DEBUG=true
@@ -626,9 +625,6 @@ services:
       - MONGODB_DATABASE=auction_marketplace_test
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
-    volumes:
-      - ../backend:/var/www/html
-      - ../backend/tests:/var/www/html/tests:ro
     networks:
       - backend-internal
     depends_on:
@@ -652,8 +648,7 @@ services:
     image: ${REGISTRY:-local}/auction-test-bdd:${TAG:-latest}
     container_name: auction-test-bdd
     profiles: ["testing", "bdd-test"]
-    command: >
-      sh -c "composer install --no-interaction && php artisan test tests/BDD --parallel"
+    command: php artisan test tests/BDD --parallel
     environment:
       - APP_ENV=testing
       - APP_DEBUG=true
@@ -665,9 +660,6 @@ services:
       - REDIS_PORT=6379
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
-    volumes:
-      - ../backend:/var/www/html
-      - ../backend/tests/BDD:/var/www/html/tests/BDD:ro
     networks:
       - backend-internal
     depends_on:
