@@ -8,7 +8,7 @@ services:
   # ============================================================
 
   mongodb:
-    image: mongo:8.0
+    image: mongo:8.0.38
     container_name: auction-mongodb
     profiles: ["core"]
     environment:
@@ -45,7 +45,7 @@ services:
         max-file: "3"
 
   redis:
-    image: redis:8.0-alpine
+    image: redis:8.12.0-alpine
     container_name: auction-redis
     profiles: ["core"]
     command: redis-server /usr/local/etc/redis/redis.conf
@@ -314,7 +314,7 @@ services:
         max-file: "3"
 
   nginx:
-    image: nginx:1.31-alpine
+    image: nginx:1.31.10-alpine
     container_name: auction-nginx
     profiles: ["core"]
     ports:
@@ -359,7 +359,7 @@ services:
 
   # MongoDB Express - database admin UI (debug profile)
   mongo-express:
-    image: mongo-express:1.0-alpine
+    image: mongo-express:1.0.2-20-alpine3.19
     container_name: auction-mongo-express
     profiles: ["debug", "admin"]
     environment:
@@ -394,7 +394,7 @@ services:
 
   # Redis Commander - Redis admin UI (debug profile)
   redis-commander:
-    image: rediscommander/redis-commander:latest
+    image: ghcr.io/joeferner/redis-commander:0.9.1
     container_name: auction-redis-commander
     profiles: ["debug", "admin"]
     environment:
@@ -425,7 +425,7 @@ services:
 
   # Prometheus metrics (monitoring profile)
   prometheus:
-    image: prom/prometheus:v2.55.0
+    image: prom/prometheus:v2.55.1
     container_name: auction-prometheus
     profiles: ["monitoring"]
     volumes:
@@ -455,7 +455,7 @@ services:
 
   # Grafana dashboards (monitoring profile)
   grafana:
-    image: grafana/grafana:11.1.0
+    image: grafana/grafana:11.5.2
     container_name: auction-grafana
     profiles: ["monitoring"]
     environment:
@@ -489,7 +489,7 @@ services:
 
   # Log aggregation - Loki (monitoring profile)
   loki:
-    image: grafana/loki:3.1.0
+    image: grafana/loki:3.7.11
     container_name: auction-loki
     profiles: ["monitoring"]
     volumes:
@@ -513,7 +513,7 @@ services:
 
   # Promtail for log collection (monitoring profile)
   promtail:
-    image: grafana/promtail:3.1.0
+    image: grafana/promtail:3.6.11
     container_name: auction-promtail
     profiles: ["monitoring"]
     volumes:
@@ -830,20 +830,20 @@ volumes:
 
 secrets:
   mongodb_root_username:
-    file: ./secrets/mongodb_root_username.txt
+    file: ../secrets/mongodb_root_username.txt
   mongodb_root_password:
-    file: ./secrets/mongodb_root_password.txt
+    file: ../secrets/mongodb_root_password.txt
   redis_password:
-    file: ./secrets/redis_password.txt
+    file: ../secrets/redis_password.txt
   mongo_express_user:
-    file: ./secrets/mongo_express_user.txt
+    file: ../secrets/mongo_express_user.txt
   mongo_express_password:
-    file: ./secrets/mongo_express_password.txt
+    file: ../secrets/mongo_express_password.txt
   redis_commander_user:
-    file: ./secrets/redis_commander_user.txt
+    file: ../secrets/redis_commander_user.txt
   redis_commander_password:
-    file: ./secrets/redis_commander_password.txt
+    file: ../secrets/redis_commander_password.txt
   grafana_admin_user:
-    file: ./secrets/grafana_admin_user.txt
+    file: ../secrets/grafana_admin_user.txt
   grafana_admin_password:
-    file: ./secrets/grafana_admin_password.txt
+    file: ../secrets/grafana_admin_password.txt
