@@ -79,7 +79,7 @@ jobs:
           file: ./infra/docker/php/Dockerfile
           target: dev
           load: true
-          tags: local/auction-test-backend:ci
+          tags: local/auction-test-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
