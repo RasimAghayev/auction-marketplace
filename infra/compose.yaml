@@ -17,7 +17,7 @@ services:
       - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
     volumes:
       - mongodb_data:/data/db
-      - ./docker/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+      - ../docker/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
     networks:
       - backend-internal
     healthcheck:
@@ -51,7 +51,7 @@ services:
     command: redis-server /usr/local/etc/redis/redis.conf
     volumes:
       - redis_data:/data
-      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ../docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     networks:
       - backend-internal
     healthcheck:
@@ -139,8 +139,8 @@ services:
       - CACHE_DRIVER=redis
       - SESSION_DRIVER=redis
     volumes:
-      - ./backend/storage:/var/www/html/storage:rw
-      - ./backend/bootstrap/cache:/var/www/html/bootstrap/cache:rw
+      - ../backend/storage:/var/www/html/storage:rw
+      - ../backend/bootstrap/cache:/var/www/html/bootstrap/cache:rw
     networks:
       - backend-internal
       - frontend-network
@@ -353,10 +353,10 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./backend/public:/var/www/html/public:ro
-      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ../docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../docker/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ../backend/public:/var/www/html/public:ro
+      - ../frontend/dist:/usr/share/nginx/html:ro
     networks:
       - frontend-network
     depends_on:
@@ -461,7 +461,7 @@ services:
     container_name: auction-prometheus
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -495,7 +495,7 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD_FILE=/run/secrets/grafana_admin_password
       - GF_INSTALL_PLUGINS=grafana-piechart-panel
     volumes:
-      - ./docker/monitoring/grafana:/etc/grafana/provisioning:ro
+      - ../docker/monitoring/grafana:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana
     ports:
       - "3000:3000"
@@ -525,7 +525,7 @@ services:
     container_name: auction-loki
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - ../docker/monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
     ports:
       - "3100:3100"
@@ -549,7 +549,7 @@ services:
     container_name: auction-promtail
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      - ../docker/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
       - /var/log:/var/log:ro
     networks:
@@ -591,7 +591,7 @@ services:
       - QUEUE_CONNECTION=redis
       - CACHE_DRIVER=redis
     volumes:
-      - ./backend:/var/www/html
+      - ../backend:/var/www/html
     networks:
       - backend-internal
     depends_on:
@@ -627,8 +627,8 @@ services:
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
     volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests:/var/www/html/tests:ro
+      - ../backend:/var/www/html
+      - ../backend/tests:/var/www/html/tests:ro
     networks:
       - backend-internal
     depends_on:
@@ -663,8 +663,8 @@ services:
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
     volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests/BDD:/var/www/html/tests/BDD:ro
+      - ../backend:/var/www/html
+      - ../backend/tests/BDD:/var/www/html/tests/BDD:ro
     networks:
       - backend-internal
     depends_on:
@@ -703,8 +703,8 @@ services:
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
     volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests/ATDD:/var/www/html/tests/ATDD:ro
+      - ../backend:/var/www/html
+      - ../backend/tests/ATDD:/var/www/html/tests/ATDD:ro
     networks:
       - backend-internal
     depends_on:
@@ -735,8 +735,8 @@ services:
       - NODE_ENV=test
       - VITEST_POOL=forks
     volumes:
-      - ./frontend:/app
-      - ./frontend/tests:/app/tests:ro
+      - ../frontend:/app
+      - ../frontend/tests:/app/tests:ro
     networks:
       - frontend-network
     depends_on:
@@ -764,8 +764,8 @@ services:
       - PLAYWRIGHT_BASE_URL=http://frontend:5173
       - API_BASE_URL=http://backend:9000/api
     volumes:
-      - ./frontend:/app
-      - ./frontend/tests/e2e:/app/tests/e2e:ro
+      - ../frontend:/app
+      - ../frontend/tests/e2e:/app/tests/e2e:ro
     networks:
       - frontend-network
       - backend-internal
@@ -795,8 +795,8 @@ services:
       - NODE_ENV=test
       - API_BASE_URL=http://backend:9000/api
     volumes:
-      - ./frontend:/app
-      - ./frontend/tests/e2e:/app/tests/e2e:ro
+      - ../frontend:/app
+      - ../frontend/tests/e2e:/app/tests/e2e:ro
     networks:
       - backend-internal
     depends_on:
