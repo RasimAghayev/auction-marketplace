@@ -121,6 +121,9 @@ RUN --mount=type=cache,target=/tmp/composer-cache,id=composer-dev,uid=1000,gid=1
 # Copy application code for dev
 COPY --chown=app:app . .
 
+# Re-copy vendor (in case .dockerignore excludes it or host copy overwrites)
+COPY --from=builder /var/www/html/vendor ./vendor
+
 RUN mkdir -p \
     storage/logs \
     storage/framework/cache \
