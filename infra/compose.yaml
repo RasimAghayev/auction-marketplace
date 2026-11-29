@@ -327,7 +327,7 @@ services:
       target: production
     image: ${REGISTRY:-local}/auction-frontend:${TAG:-latest}
     container_name: auction-frontend
-    profiles: ["core"]
+    profiles: ["core", "frontend-test"]
     networks:
       - frontend-network
     restart: unless-stopped
@@ -634,6 +634,9 @@ services:
     depends_on:
       mongodb-test:
         condition: service_healthy
+    extra_hosts:
+      - "github.com:140.82.121.4"
+      - "repo.packagist.org:140.82.121.4"
     deploy:
       resources:
         limits:
@@ -742,6 +745,9 @@ services:
     depends_on:
       frontend:
         condition: service_started
+    extra_hosts:
+      - "github.com:140.82.121.4"
+      - "registry.npmjs.org:185.88.165.150"
     deploy:
       resources:
         limits:
