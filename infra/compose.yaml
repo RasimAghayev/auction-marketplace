@@ -10,7 +10,7 @@ services:
   mongodb:
     image: mongo:8.0.38
     container_name: auction-mongodb
-    profiles: ["core"]
+    profiles: ["core", "backend-test"]
     environment:
       - MONGO_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongodb_root_username
       - MONGO_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongodb_root_password
@@ -47,7 +47,7 @@ services:
   redis:
     image: redis:8.12.0-alpine
     container_name: auction-redis
-    profiles: ["core"]
+    profiles: ["core", "backend-test"]
     command: redis-server /usr/local/etc/redis/redis.conf
     volumes:
       - redis_data:/data
@@ -60,6 +60,38 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Test MongoDB without authentication (backend-test profile)
+  mongodb-test:
+    image: mongo:8.0.38
+    container_name: auction-mongodb-test
+    profiles: ["backend-test"]
+    environment:
+      - MONGO_INITDB_DATABASE=auction_marketplace_test
+    volumes:
+      - mongodb_test_data:/data/db
+    networks:
+      - backend-internal
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
     deploy:
       resources:
@@ -590,11 +622,8 @@ services:
       - APP_ENV=testing
       - APP_DEBUG=true
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017}
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb-test:27017}
       - MONGODB_DATABASE=auction_marketplace_test
-      - REDIS_HOST=redis
-      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
-      - REDIS_PORT=6379
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
     volumes:
@@ -603,12 +632,8 @@ services:
     networks:
       - backend-internal
     depends_on:
-      mongodb:
+      mongodb-test:
         condition: service_healthy
-      redis:
-        condition: service_healthy
-    secrets:
-      - redis_password
     deploy:
       resources:
         limits:
@@ -813,6 +838,9 @@ volumes:
     driver: local
   redis_data:
     name: auction-redis-data
+    driver: local
+  mongodb_test_data:
+    name: auction-mongodb-test-data
     driver: local
   prometheus_data:
     name: auction-prometheus-data
