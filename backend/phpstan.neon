@@ -6,7 +6,7 @@ parameters:
     paths:
         - app
     excludePaths:
-        - ".phpstorm.meta.php"
+        - ".phpstorm.meta.php(?)"
         - tests/
     checkMissingIterableValueType: false
     treatPhpDocTypesAsCertain: false

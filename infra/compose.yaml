@@ -628,7 +628,7 @@ services:
         condition: service_healthy
     extra_hosts:
       - "github.com:140.82.121.4"
-      - "repo.packagist.org:140.82.121.4"
+      - "repo.packagist.org:185.85.0.1"
     deploy:
       resources:
         limits:
@@ -727,7 +727,7 @@ services:
         condition: service_started
     extra_hosts:
       - "github.com:140.82.121.4"
-      - "registry.npmjs.org:185.88.165.150"
+      - "registry.npmjs.org:151.101.0.162"
     deploy:
       resources:
         limits:
