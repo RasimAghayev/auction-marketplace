@@ -425,7 +425,7 @@ services:
 
   # Prometheus metrics (monitoring profile)
   prometheus:
-    image: prom/prometheus:v2.55.0
+    image: prom/prometheus:v2.55.1
     container_name: auction-prometheus
     profiles: ["monitoring"]
     volumes:
