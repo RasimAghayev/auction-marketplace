@@ -47,7 +47,7 @@ jobs:
     outputs:
       cache-key: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@v4
       - name: Generate throwaway local secret files (never committed, CI-only)
         run: |
           mkdir -p secrets
@@ -61,7 +61,7 @@ jobs:
           openssl rand -base64 32 > secrets/grafana_admin_password.txt
           echo "ci-admin" > secrets/grafana_admin_user.txt
       - name: Upload secrets as a run-scoped artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
@@ -75,17 +75,17 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
-        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7f63 # v3.4.0
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push test-backend image
-        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.15.0
+        uses: docker/build-push-action@v6
         with:
           context: ./backend
           file: ./infra/docker/php/Dockerfile
@@ -102,17 +102,17 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
-        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7f63 # v3.4.0
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push test-frontend image
-        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.15.0
+        uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./infra/docker/frontend/Dockerfile
@@ -127,13 +127,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Start core infra (mongodb, redis)
         run: docker compose -f "$COMPOSE_FILE" --profile core up -d mongodb redis
       - name: Wait for infra health
@@ -162,13 +162,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Run frontend unit tests in Docker (test-frontend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend
@@ -185,13 +185,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Run Pint in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --test"
@@ -202,13 +202,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Run PHPStan in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse"
@@ -219,13 +219,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Composer audit in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend composer audit --locked
@@ -242,15 +242,15 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: "--config=.gitleaks.toml"
+          config: .gitleaks.toml
 
   image-build:
     name: Production image build validation
@@ -258,12 +258,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
           path: secrets/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: docker/setup-buildx-action@v3
       - name: Build backend + frontend production images (no run, build-only)
         run: docker compose -f "$COMPOSE_FILE" --profile core build backend frontend
