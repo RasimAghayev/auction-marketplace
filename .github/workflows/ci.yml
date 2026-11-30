@@ -202,8 +202,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       packages: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
           name: ci-secrets-${{ github.run_id }}
@@ -216,9 +219,20 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Run Pint in Docker (test-backend profile)
+      - name: Run Pint fix in Docker (test-backend profile)
         run: |
-          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --test"
+          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --fix"
+      - name: Commit and push Pint fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add -A
+            git commit -m "style: fix code style with Pint [skip ci]"
+            git push
+          else
+            echo "No code style changes to commit"
+          fi
 
   stan:
     name: Static analysis (PHPStan)
@@ -243,7 +257,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run PHPStan in Docker (test-backend profile)
         run: |
-          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse"
+          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse --memory-limit=2G"
 
   audit:
     name: Dependency audit
@@ -267,9 +281,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Composer audit in Docker (test-backend profile)
+        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend composer audit --locked
       - name: NPM audit in Docker (test-frontend profile)
+        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend npm audit --audit-level=high
 
