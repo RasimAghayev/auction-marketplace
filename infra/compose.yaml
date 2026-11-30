@@ -609,10 +609,6 @@ services:
 
   # Backend unit/feature test runner (testing profile)
   test-backend:
-    build:
-      context: ../backend
-      dockerfile: ../infra/docker/php/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-backend:${TAG:-latest}
     container_name: auction-test-backend
     profiles: ["testing", "backend-test"]
@@ -641,10 +637,6 @@ services:
 
   # Backend BDD test runner (testing profile)
   test-bdd:
-    build:
-      context: ../backend
-      dockerfile: ../infra/docker/php/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-bdd:${TAG:-latest}
     container_name: auction-test-bdd
     profiles: ["testing", "bdd-test"]
@@ -717,10 +709,6 @@ services:
 
   # Frontend test runner (testing profile)
   test-frontend:
-    build:
-      context: ../frontend
-      dockerfile: ../infra/docker/frontend/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-frontend:${TAG:-latest}
     container_name: auction-test-frontend
     profiles: ["testing", "frontend-test"]
@@ -748,10 +736,6 @@ services:
 
   # Playwright E2E test runner (testing profile)
   test-e2e:
-    build:
-      context: ../frontend
-      dockerfile: ../infra/docker/frontend/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-e2e:${TAG:-latest}
     container_name: auction-test-e2e
     profiles: ["testing", "e2e-test"]
