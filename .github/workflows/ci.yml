@@ -32,7 +32,7 @@ concurrency:
 
 env:
   COMPOSE_FILE: infra/compose.yaml
-  REGISTRY: ghcr.io/${{ github.repository_owner }}/auction-marketplace
+  REGISTRY: ghcr.io/rasimaghayev/auction-marketplace
   TAG: ${{ github.run_id }}
 
 permissions:
@@ -251,6 +251,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           config: .gitleaks.toml
+          args: ""
 
   image-build:
     name: Production image build validation
