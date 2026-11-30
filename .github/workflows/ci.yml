@@ -32,9 +32,12 @@ concurrency:
 
 env:
   COMPOSE_FILE: infra/compose.yaml
+  REGISTRY: ghcr.io/${{ github.repository_owner }}/auction-marketplace
+  TAG: ${{ github.run_id }}
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   prepare-secrets:
@@ -68,39 +71,54 @@ jobs:
     name: Build test-backend image
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
-      - name: Build test-backend image
+      - name: Log in to GHCR
+        uses: docker/login-action@184bdaa0721073962d985161d6e73a3f0c9a88b4 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push test-backend image
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.15.0
         with:
           context: ./backend
           file: ./infra/docker/php/Dockerfile
           target: dev
-          load: true
-          tags: local/auction-test-backend:latest
+          push: true
+          tags: ${{ env.REGISTRY }}/test-backend:${{ env.TAG }}
           no-cache: true
 
   build-frontend-test-image:
     name: Build test-frontend image
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
-      - name: Build test-frontend image
+      - name: Log in to GHCR
+        uses: docker/login-action@184bdaa0721073962d985161d6e73a3f0c9a88b4 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push test-frontend image
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.15.0
         with:
           context: ./frontend
           file: ./infra/docker/frontend/Dockerfile
           target: dev
-          load: true
-          tags: local/auction-test-frontend:latest
-          build-args: |
-            REGISTRY_HOST=registry.npmjs.org
-            REGISTRY_IP=185.88.165.150
+          push: true
+          tags: ${{ env.REGISTRY }}/test-frontend:${{ env.TAG }}
           no-cache: true
 
   backend-tests:
@@ -108,6 +126,9 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      REGISTRY: ${{ env.REGISTRY }}
+      TAG: ${{ env.TAG }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
@@ -143,6 +164,9 @@ jobs:
     needs: [prepare-secrets, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      REGISTRY: ${{ env.REGISTRY }}
+      TAG: ${{ env.TAG }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
@@ -166,6 +190,9 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      REGISTRY: ${{ env.REGISTRY }}
+      TAG: ${{ env.TAG }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
@@ -183,6 +210,9 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      REGISTRY: ${{ env.REGISTRY }}
+      TAG: ${{ env.TAG }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
@@ -200,6 +230,9 @@ jobs:
     needs: [prepare-secrets, build-test-image, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      REGISTRY: ${{ env.REGISTRY }}
+      TAG: ${{ env.TAG }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
