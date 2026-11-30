@@ -126,6 +126,8 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -134,6 +136,12 @@ jobs:
           path: secrets/
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Start core infra (mongodb, redis)
         run: docker compose -f "$COMPOSE_FILE" --profile core up -d mongodb redis
       - name: Wait for infra health
@@ -161,6 +169,8 @@ jobs:
     needs: [prepare-secrets, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -169,6 +179,12 @@ jobs:
           path: secrets/
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run frontend unit tests in Docker (test-frontend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend
@@ -184,6 +200,8 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -192,6 +210,12 @@ jobs:
           path: secrets/
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run Pint in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --test"
@@ -201,6 +225,8 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -209,6 +235,12 @@ jobs:
           path: secrets/
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run PHPStan in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse"
@@ -218,6 +250,8 @@ jobs:
     needs: [prepare-secrets, build-test-image, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -226,6 +260,12 @@ jobs:
           path: secrets/
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Composer audit in Docker (test-backend profile)
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend composer audit --locked
