@@ -80,10 +80,7 @@ jobs:
           target: dev
           load: true
           tags: local/auction-test-backend:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          build-args: |
-            CACHE_BUST=20261130
+          no-cache: true
 
   backend-tests:
     name: Backend tests (Docker test-backend profile)
