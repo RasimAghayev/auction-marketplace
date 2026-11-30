@@ -712,13 +712,11 @@ services:
     image: ${REGISTRY:-local}/auction-test-frontend:${TAG:-latest}
     container_name: auction-test-frontend
     profiles: ["testing", "frontend-test"]
-    command: >
-      sh -c "npm install && npm run test:unit -- --run"
+    command: npm run test:unit -- --run
     environment:
       - NODE_ENV=test
       - VITEST_POOL=forks
     volumes:
-      - ../frontend:/app
       - ../frontend/tests:/app/tests:ro
     networks:
       - frontend-network
