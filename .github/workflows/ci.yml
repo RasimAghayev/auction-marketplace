@@ -91,7 +91,7 @@ jobs:
           file: ./infra/docker/php/Dockerfile
           target: dev
           push: true
-          tags: ${{ env.REGISTRY }}/test-backend:${{ env.TAG }}
+          tags: ${{ env.REGISTRY }}/auction-test-backend:${{ env.TAG }}
           no-cache: true
 
   build-frontend-test-image:
@@ -118,7 +118,7 @@ jobs:
           file: ./infra/docker/frontend/Dockerfile
           target: dev
           push: true
-          tags: ${{ env.REGISTRY }}/test-frontend:${{ env.TAG }}
+          tags: ${{ env.REGISTRY }}/auction-test-frontend:${{ env.TAG }}
           no-cache: true
 
   backend-tests:
