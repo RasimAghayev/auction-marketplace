@@ -3,6 +3,17 @@ import { config } from '@vue/test-utils'
 
 // Mock router
 vi.mock('vue-router', () => ({
+  createRouter: vi.fn((options) => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    go: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    currentRoute: { value: { name: 'home', params: {}, query: {} } },
+    ...options,
+  })),
+  createWebHistory: vi.fn(() => ({})),
+  createWebHashHistory: vi.fn(() => ({})),
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
