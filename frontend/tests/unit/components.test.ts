@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAuctionStore } from '@/stores/auction'
 import Navbar from '@/components/Navbar.vue'
@@ -160,7 +161,7 @@ describe('Pinia Stores', () => {
         { id: '2', title: 'Auction 2', current_price: 200 },
       ]
 
-      store.auctions.value = mockAuctions
+      store.auctions = mockAuctions
       expect(store.auctions).toEqual(mockAuctions)
     })
 
@@ -168,17 +169,17 @@ describe('Pinia Stores', () => {
       const store = useAuctionStore()
       const mockAuction = { id: '1', title: 'Test Auction', current_price: 100 }
 
-      store.currentAuction.value = mockAuction
+      store.currentAuction = mockAuction
       expect(store.currentAuction).toEqual(mockAuction)
     })
 
     it('updates auction in list', () => {
       const store = useAuctionStore()
-      store.auctions.value = [{ id: '1', current_price: 100 }]
+      store.auctions = [{ id: '1', current_price: 100 }]
 
-      const index = store.auctions.value.findIndex(a => a.id === '1')
+      const index = store.auctions.findIndex(a => a.id === '1')
       if (index !== -1) {
-        store.auctions.value[index].current_price = 150
+        store.auctions[index].current_price = 150
       }
 
       expect(store.auctions[0].current_price).toBe(150)
@@ -186,13 +187,13 @@ describe('Pinia Stores', () => {
 
     it('adds bid to auction', () => {
       const store = useAuctionStore()
-      store.currentAuction.value = { id: '1', bids: [], current_price: 100 } as any
-      store.bids.value = []
+      store.currentAuction = { id: '1', bids: [], current_price: 100 } as any
+      store.bids = []
 
       const newBid = { id: 'bid-1', amount: 120, user_id: 'user-1' }
-      store.bids.value.unshift(newBid as any)
-      if (store.currentAuction.value) {
-        store.currentAuction.value.current_price = 120
+      store.bids.unshift(newBid as any)
+      if (store.currentAuction) {
+        store.currentAuction.current_price = 120
       }
 
       expect(store.bids).toHaveLength(1)
@@ -201,10 +202,10 @@ describe('Pinia Stores', () => {
 
     it('sets loading and error states directly', () => {
       const store = useAuctionStore()
-      store.loading.value = true
+      store.loading = true
       expect(store.loading).toBe(true)
 
-      store.error.value = 'Something went wrong'
+      store.error = 'Something went wrong'
       expect(store.error).toBe('Something went wrong')
     })
   })
@@ -228,9 +229,10 @@ describe('Components', () => {
       })
 
       expect(wrapper.text()).toContain('AuctionHub')
-      expect(wrapper.find('a[href="/"]').exists()).toBe(true)
-      expect(wrapper.find('a[href="/auctions"]').exists()).toBe(true)
-      expect(wrapper.find('a[href="/categories"]').exists()).toBe(true)
+      expect(wrapper.findComponent(RouterLink).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'RouterLink', props: { to: '/' } }).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'RouterLink', props: { to: '/auctions' } }).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'RouterLink', props: { to: '/categories' } }).exists()).toBe(true)
     })
 
     it('shows user navigation when authenticated', () => {
@@ -254,8 +256,8 @@ describe('Components', () => {
         global: { plugins: [router] },
       })
 
-      expect(wrapper.find('a[href="/login"]').exists()).toBe(true)
-      expect(wrapper.find('a[href="/register"]').exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'RouterLink', props: { to: '/login' } }).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'RouterLink', props: { to: '/register' } }).exists()).toBe(true)
     })
 
     it('shows admin links for admin users', () => {
