@@ -188,7 +188,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run frontend unit tests in Docker (test-frontend profile)
         run: |
-          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend sh -c "ls -la /app && ls -la /app/tests 2>/dev/null || echo 'no tests dir' && npm run test:unit -- --run"
+          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend sh -c "ls -la /app && ls -la /app/tests && ls -la /app/tests/unit && npm run test:unit -- --run"
       - name: Collect logs on failure
         if: failure()
         run: docker compose -f "$COMPOSE_FILE" logs --tail=200
