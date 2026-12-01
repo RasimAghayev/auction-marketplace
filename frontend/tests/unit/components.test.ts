@@ -45,7 +45,7 @@ describe('Utility Functions', () => {
 
   describe('formatDate', () => {
     it('formats date correctly', () => {
-      expect(formatDate('2026-01-15T10:30:00Z')).toBe('Jan 15, 2026')
+      expect(formatDate('2026-01-15T10:30:00Z')).toBe('Jan 15, 2026, 10:30 AM')
     })
 
     it('formats with custom format string', () => {

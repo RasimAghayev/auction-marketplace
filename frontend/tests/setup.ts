@@ -27,46 +27,8 @@ vi.mock('vue-router', () => ({
     query: {},
     name: 'home',
   }),
-}))
-
-// Mock Pinia stores
-vi.mock('@/stores/auth', () => ({
-  useAuthStore: () => ({
-    user: null,
-    token: null,
-    isAuthenticated: false,
-    isAdmin: false,
-    isSeller: false,
-    setAuth: vi.fn(),
-    logout: vi.fn(),
-  }),
-}))
-
-vi.mock('@/stores/auction', () => ({
-  useAuctionStore: () => ({
-    auctions: [],
-    currentAuction: null,
-    loading: false,
-    error: null,
-    setAuctions: vi.fn(),
-    setCurrentAuction: vi.fn(),
-    updateAuction: vi.fn(),
-    addBid: vi.fn(),
-    setLoading: vi.fn(),
-    setError: vi.fn(),
-  }),
-}))
-
-vi.mock('@/stores/notification', () => ({
-  useNotificationStore: () => ({
-    notifications: [],
-    unreadCount: 0,
-    loading: false,
-    addNotification: vi.fn(),
-    markAsRead: vi.fn(),
-    markAllAsRead: vi.fn(),
-    removeNotification: vi.fn(),
-  }),
+  RouterLink: { template: '<a><slot /></a>', props: ['to'] },
+  RouterView: { template: '<div><slot /></div>' },
 }))
 
 // Mock axios
