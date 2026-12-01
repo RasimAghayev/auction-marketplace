@@ -11,7 +11,7 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "format": "prettier --write \"src/**/*.{vue,ts,js,json,css,scss,md}\"",
     "test": "vitest",
-    "test:unit": "vitest run --project=unit",
+    "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:api": "playwright test --project=api",
     "test:coverage": "vitest --coverage",
