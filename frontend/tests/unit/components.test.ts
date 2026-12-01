@@ -5,7 +5,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAuctionStore } from '@/stores/auction'
 import Navbar from '@/components/Navbar.vue'
-import { formatCurrency, formatDate, timeRemaining } from '@/utils/formatters'
+import { formatCurrency, formatDate, getTimeRemaining } from '@/utils/helpers'
 
 // Mock router
 const router = createRouter({
@@ -45,47 +45,43 @@ describe('Utility Functions', () => {
 
   describe('formatDate', () => {
     it('formats date correctly', () => {
-      const date = new Date('2026-01-15T10:30:00Z')
-      expect(formatDate(date)).toBe('Jan 15, 2026')
-    })
-
-    it('formats with time', () => {
-      const date = new Date('2026-01-15T10:30:00Z')
-      expect(formatDate(date, true)).toMatch(/Jan 15, 2026.*10:30/)
-    })
-
-    it('handles string input', () => {
       expect(formatDate('2026-01-15T10:30:00Z')).toBe('Jan 15, 2026')
     })
 
-    it('handles timestamp', () => {
-      expect(formatDate(1736937000000)).toBe('Jan 15, 2026')
+    it('formats with custom format string', () => {
+      expect(formatDate('2026-01-15T10:30:00Z', 'yyyy-MM-dd')).toBe('2026-01-15')
+    })
+
+    it('handles invalid date string', () => {
+      expect(formatDate('invalid')).toBe('Invalid date')
     })
   })
 
-  describe('timeRemaining', () => {
+  describe('getTimeRemaining', () => {
     it('returns correct time remaining for future date', () => {
-      const future = new Date(Date.now() + 3600000) // 1 hour
-      const result = timeRemaining(future)
+      const future = new Date(Date.now() + 3600000).toISOString() // 1 hour
+      const result = getTimeRemaining(future)
       expect(result.days).toBe(0)
       expect(result.hours).toBe(1)
       expect(result.minutes).toBeGreaterThanOrEqual(0)
       expect(result.seconds).toBeGreaterThanOrEqual(0)
+      expect(result.expired).toBe(false)
     })
 
     it('returns zero for past date', () => {
-      const past = new Date(Date.now() - 3600000)
-      const result = timeRemaining(past)
+      const past = new Date(Date.now() - 3600000).toISOString()
+      const result = getTimeRemaining(past)
       expect(result.days).toBe(0)
       expect(result.hours).toBe(0)
       expect(result.minutes).toBe(0)
       expect(result.seconds).toBe(0)
+      expect(result.total).toBe(0)
       expect(result.expired).toBe(true)
     })
 
     it('returns correct days for distant future', () => {
-      const future = new Date(Date.now() + 86400000 * 2) // 2 days
-      const result = timeRemaining(future)
+      const future = new Date(Date.now() + 86400000 * 2).toISOString() // 2 days
+      const result = getTimeRemaining(future)
       expect(result.days).toBe(2)
     })
   })
