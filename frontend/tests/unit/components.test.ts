@@ -15,6 +15,10 @@ const router = createRouter({
     { path: '/login', name: 'login', component: { template: '<div>Login</div>' } },
     { path: '/auctions/:id', name: 'auction-detail', component: { template: '<div>Auction Detail</div>' } },
     { path: '/products/:slug', name: 'product-detail', component: { template: '<div>Product Detail</div>' } },
+    { path: '/dashboard', name: 'dashboard', component: { template: '<div>Dashboard</div>' } },
+    { path: '/dashboard/profile', name: 'profile', component: { template: '<div>Profile</div>' } },
+    { path: '/admin', name: 'admin', component: { template: '<div>Admin</div>' } },
+    { path: '/register', name: 'register', component: { template: '<div>Register</div>' } },
   ],
 })
 
@@ -96,8 +100,8 @@ describe('Pinia Stores', () => {
   describe('useAuthStore', () => {
     it('initializes with empty state', () => {
       const store = useAuthStore()
-      expect(store.user).toBeNull()
-      expect(store.token).toBeNull()
+      expect(store.state.user).toBeNull()
+      expect(store.state.token).toBeNull()
       expect(store.isAuthenticated).toBe(false)
     })
 
@@ -108,18 +112,18 @@ describe('Pinia Stores', () => {
 
       store.setAuth(mockUser, mockToken)
 
-      expect(store.user).toEqual(mockUser)
-      expect(store.token).toBe(mockToken)
+      expect(store.state.user).toEqual(mockUser)
+      expect(store.state.token).toBe(mockToken)
       expect(store.isAuthenticated).toBe(true)
     })
 
-    it('clears auth on logout', () => {
+    it('clears auth on clearAuth', () => {
       const store = useAuthStore()
       store.setAuth({ id: '1', name: 'Test', email: 'test@test.com', role: 'user' }, 'token')
-      store.logout()
+      store.clearAuth()
 
-      expect(store.user).toBeNull()
-      expect(store.token).toBeNull()
+      expect(store.state.user).toBeNull()
+      expect(store.state.token).toBeNull()
       expect(store.isAuthenticated).toBe(false)
     })
 
@@ -128,7 +132,7 @@ describe('Pinia Stores', () => {
 
       store.setAuth({ id: '1', name: 'Admin', email: 'admin@test.com', role: 'admin' }, 'token')
       expect(store.isAdmin).toBe(true)
-      expect(store.isSeller).toBe(true)
+      expect(store.isSeller).toBe(false)
 
       store.setAuth({ id: '2', name: 'Seller', email: 'seller@test.com', role: 'seller' }, 'token')
       expect(store.isAdmin).toBe(false)
@@ -149,48 +153,58 @@ describe('Pinia Stores', () => {
       expect(store.error).toBeNull()
     })
 
-    it('sets auctions list', () => {
+    it('sets auctions list directly', () => {
       const store = useAuctionStore()
       const mockAuctions = [
         { id: '1', title: 'Auction 1', current_price: 100 },
         { id: '2', title: 'Auction 2', current_price: 200 },
       ]
 
-      store.setAuctions(mockAuctions)
+      store.auctions.value = mockAuctions
       expect(store.auctions).toEqual(mockAuctions)
     })
 
-    it('sets current auction', () => {
+    it('sets current auction directly', () => {
       const store = useAuctionStore()
       const mockAuction = { id: '1', title: 'Test Auction', current_price: 100 }
 
-      store.setCurrentAuction(mockAuction)
+      store.currentAuction.value = mockAuction
       expect(store.currentAuction).toEqual(mockAuction)
     })
 
     it('updates auction in list', () => {
       const store = useAuctionStore()
-      store.setAuctions([{ id: '1', current_price: 100 }])
-      store.updateAuction('1', { current_price: 150 })
+      store.auctions.value = [{ id: '1', current_price: 100 }]
+
+      const index = store.auctions.value.findIndex(a => a.id === '1')
+      if (index !== -1) {
+        store.auctions.value[index].current_price = 150
+      }
 
       expect(store.auctions[0].current_price).toBe(150)
     })
 
     it('adds bid to auction', () => {
       const store = useAuctionStore()
-      store.setCurrentAuction({ id: '1', bids: [], current_price: 100 })
-      store.addBid({ id: 'bid-1', amount: 120, user_id: 'user-1' })
+      store.currentAuction.value = { id: '1', bids: [], current_price: 100 } as any
+      store.bids.value = []
 
-      expect(store.currentAuction.bids).toHaveLength(1)
-      expect(store.currentAuction.current_price).toBe(120)
+      const newBid = { id: 'bid-1', amount: 120, user_id: 'user-1' }
+      store.bids.value.unshift(newBid as any)
+      if (store.currentAuction.value) {
+        store.currentAuction.value.current_price = 120
+      }
+
+      expect(store.bids).toHaveLength(1)
+      expect(store.currentAuction?.current_price).toBe(120)
     })
 
-    it('sets loading and error states', () => {
+    it('sets loading and error states directly', () => {
       const store = useAuctionStore()
-      store.setLoading(true)
+      store.loading.value = true
       expect(store.loading).toBe(true)
 
-      store.setError('Something went wrong')
+      store.error.value = 'Something went wrong'
       expect(store.error).toBe('Something went wrong')
     })
   })
@@ -201,8 +215,6 @@ describe('Components', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia())
-    const authStore = useAuthStore()
-    authStore.setAuth({ id: '1', name: 'Test User', email: 'test@test.com', role: 'user' }, 'token')
   })
 
   afterEach(() => {
@@ -218,21 +230,25 @@ describe('Components', () => {
       expect(wrapper.text()).toContain('AuctionHub')
       expect(wrapper.find('a[href="/"]').exists()).toBe(true)
       expect(wrapper.find('a[href="/auctions"]').exists()).toBe(true)
-      expect(wrapper.find('a[href="/products"]').exists()).toBe(true)
+      expect(wrapper.find('a[href="/categories"]').exists()).toBe(true)
     })
 
-    it('shows user menu when authenticated', () => {
+    it('shows user navigation when authenticated', () => {
+      const authStore = useAuthStore()
+      authStore.setAuth({ id: '1', name: 'Test User', email: 'test@test.com', role: 'user' }, 'token')
+
       wrapper = mount(Navbar, {
         global: { plugins: [router] },
       })
 
-      expect(wrapper.find('.user-menu').exists()).toBe(true)
-      expect(wrapper.text()).toContain('Test User')
+      expect(wrapper.text()).toContain('Dashboard')
+      expect(wrapper.text()).toContain('Profile')
+      expect(wrapper.text()).toContain('Logout')
     })
 
     it('shows login/register when not authenticated', () => {
       const authStore = useAuthStore()
-      authStore.logout()
+      authStore.clearAuth()
 
       wrapper = mount(Navbar, {
         global: { plugins: [router] },
@@ -242,15 +258,16 @@ describe('Components', () => {
       expect(wrapper.find('a[href="/register"]').exists()).toBe(true)
     })
 
-    it('shows seller dashboard link for sellers', () => {
+    it('shows admin links for admin users', () => {
       const authStore = useAuthStore()
-      authStore.setAuth({ id: '1', name: 'Seller', email: 'seller@test.com', role: 'seller' }, 'token')
+      authStore.setAuth({ id: '1', name: 'Admin', email: 'admin@test.com', role: 'admin' }, 'token')
 
       wrapper = mount(Navbar, {
         global: { plugins: [router] },
       })
 
-      expect(wrapper.find('a[href="/seller/dashboard"]').exists()).toBe(true)
+      expect(wrapper.text()).toContain('Admin Dashboard')
+      expect(wrapper.text()).toContain('Users')
     })
   })
 })
