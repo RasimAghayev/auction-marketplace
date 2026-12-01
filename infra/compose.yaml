@@ -716,8 +716,6 @@ services:
     environment:
       - NODE_ENV=test
       - VITEST_POOL=forks
-    volumes:
-      - ../frontend/tests:/app/tests:ro
     networks:
       - frontend-network
     depends_on:

@@ -222,7 +222,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run Pint fix in Docker (test-backend profile)
         run: |
-          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "php artisan pint --fix"
+          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint"
       - name: Commit and push Pint fixes
         run: |
           git config user.name "github-actions[bot]"
