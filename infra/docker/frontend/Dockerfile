@@ -19,6 +19,28 @@ COPY . .
 # Fix bin links and build
 RUN npm rebuild && npm run build:prod
 
+# Dev stage - Node 23 (Debian for Playwright --with-deps)
+FROM node:23 AS dev
+
+WORKDIR /app
+
+# Install Playwright system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+    libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+    libgbm1 libasound2 libatspi2.0-0 libxshmfence1 libx11-xcb1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Playwright browsers
+RUN npx playwright install --with-deps chromium
+
+COPY package*.json ./
+
+RUN --mount=type=cache,target=/root/.npm,id=npm-cache \
+    npm install --prefer-offline --no-audit --no-fund
+
+COPY . .
+
 # Production stage - nginx 1.31 mainline
 FROM nginx:1.31-alpine AS production
 
