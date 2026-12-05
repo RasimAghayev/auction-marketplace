@@ -14,17 +14,27 @@ use App\Enums\BidStatus;
 use Laravel\Sanctum\Sanctum;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
+use Illuminate\Support\Facades\DB;
 
 uses(LaravelTestCase::class);
 
 beforeEach(function () {
-    // Clean all domain collections so each test starts from a known state.
-    foreach ([
-        'products', 'auctions', 'bids', 'notifications', 'categories',
-        'activity_logs', 'auction_participants', 'auction_history',
-        'personal_access_tokens', 'model_has_roles', 'model_has_permissions', 'users',
-    ] as $collection) {
-        \DB::connection('mongodb_testing')->table($collection)->delete();
+    foreach (['users', 'products', 'categories', 'auctions', 'bids', 'notifications', 'model_has_roles', 'personal_access_tokens'] as $collection) {
+        DB::connection('mongodb_testing')->table($collection)->delete();
+    }
+
+    foreach (['user', 'seller', 'admin'] as $roleName) {
+        $roleId = 'role_' . $roleName;
+        DB::connection('mongodb_testing')->table('roles')->updateOrInsert(
+            ['_id' => $roleId],
+            [
+                'id' => $roleId,
+                'name' => $roleName,
+                'guard_name' => 'sanctum',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]
+        );
     }
 
     $this->user = User::factory()->create([
@@ -35,7 +45,12 @@ beforeEach(function () {
         'is_active' => true,
         'email_verified_at' => Carbon::now(),
     ]);
-    assignRoleToUser($this->user, 'user');
+    DB::connection('mongodb_testing')->table('roles')->where('name', 'user')->value('id');
+    DB::connection('mongodb_testing')->table('model_has_roles')->insert([
+        'model_id' => $this->user->getKey(),
+        'model_type' => User::class,
+        'role_id' => DB::connection('mongodb_testing')->table('roles')->where('name', 'user')->value('id'),
+    ]);
 
     $this->seller = User::factory()->create([
         'name' => 'Seller User',
@@ -45,7 +60,11 @@ beforeEach(function () {
         'is_active' => true,
         'email_verified_at' => Carbon::now(),
     ]);
-    assignRoleToUser($this->seller, 'seller');
+    DB::connection('mongodb_testing')->table('model_has_roles')->insert([
+        'model_id' => $this->seller->getKey(),
+        'model_type' => User::class,
+        'role_id' => DB::connection('mongodb_testing')->table('roles')->where('name', 'seller')->value('id'),
+    ]);
 
     $this->admin = User::factory()->create([
         'name' => 'Admin User',
@@ -55,7 +74,11 @@ beforeEach(function () {
         'is_active' => true,
         'email_verified_at' => Carbon::now(),
     ]);
-    assignRoleToUser($this->admin, 'admin');
+    DB::connection('mongodb_testing')->table('model_has_roles')->insert([
+        'model_id' => $this->admin->getKey(),
+        'model_type' => User::class,
+        'role_id' => DB::connection('mongodb_testing')->table('roles')->where('name', 'admin')->value('id'),
+    ]);
 
     $this->category = Category::factory()->create([
         'name' => 'Electronics',
@@ -64,21 +87,21 @@ beforeEach(function () {
     ]);
 });
 
-/**
- * Assign a role to a user via a direct pivot insert (avoids Spatie connection issues).
- */
-function assignRoleToUser(User $user, string $roleName): void
-{
-    $roleId = \DB::connection('mongodb_testing')->table('roles')->where('name', $roleName)->value('id');
+afterEach(function () {
+    $testEmails = ['test@example.com', 'seller@example.com', 'admin@example.com', 'new@example.com'];
+    $userIds = DB::connection('mongodb_testing')->table('users')->whereIn('email', $testEmails)->pluck('_id')->toArray();
 
-    if ($roleId) {
-        \DB::connection('mongodb_testing')->table('model_has_roles')->insert([
-            'model_id' => $user->getKey(),
-            'model_type' => User::class,
-            'role_id' => $roleId,
-        ]);
+    if (!empty($userIds)) {
+        DB::connection('mongodb_testing')->table('users')->whereIn('email', $testEmails)->delete();
+        DB::connection('mongodb_testing')->table('personal_access_tokens')->whereIn('tokenable_id', $userIds)->delete();
+        DB::connection('mongodb_testing')->table('model_has_roles')->whereIn('model_id', $userIds)->delete();
     }
-}
+
+    DB::connection('mongodb_testing')->table('products')->whereIn('seller_id', $userIds)->delete();
+    DB::connection('mongodb_testing')->table('auctions')->whereIn('seller_id', $userIds)->delete();
+    DB::connection('mongodb_testing')->table('bids')->whereIn('user_id', $userIds)->delete();
+    DB::connection('mongodb_testing')->table('categories')->where('slug', 'electronics')->delete();
+});
 
 describe('Authentication API', function () {
     test('user can register', function () {
@@ -169,7 +192,7 @@ describe('Category API', function () {
         $response->assertStatus(201)
             ->assertJsonFragment(['name' => 'New Category']);
 
-        expect(\App\Models\Category::where('slug', 'new-category')->exists())->toBeTrue();
+        expect(Category::where('slug', 'new-category')->exists())->toBeTrue();
     });
 
     test('non-admin cannot create category', function () {
@@ -373,7 +396,7 @@ describe('Auction API', function () {
         $response = $this->getJson("/api/v1/auctions/{$auction->id}");
 
         $response->assertStatus(200)
-            ->assertJsonFragment(['id' => (string)$auction->id]);
+            ->assertJsonFragment(['id' => (string) $auction->id]);
     });
 
     test('seller can create auction for own product', function () {
@@ -385,7 +408,7 @@ describe('Auction API', function () {
 
         Sanctum::actingAs($this->seller);
 
-$response = $this->postJson('/api/v1/auctions', [
+        $response = $this->postJson('/api/v1/auctions', [
             'product_id' => $product->id,
             'starting_price' => 100.00,
             'min_bid_increment' => 10.00,

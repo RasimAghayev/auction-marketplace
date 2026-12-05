@@ -3,16 +3,16 @@ import { createPinia } from 'pinia'
 import router from './router'
 import './assets/main.css'
 import App from './App.vue'
-import Toast from 'vue-toastification'
-import 'vue-toastification/dist/index.css'
+import toast from 'vue3-toastify'
+import 'vue3-toastify/dist/index.css'
 
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
-app.use(Toast, {
+app.use(toast, {
   position: 'top-right',
-  timeout: 5000,
+  autoClose: 5000,
   closeOnClick: true,
   pauseOnFocusLoss: true,
   pauseOnHover: true,
@@ -23,6 +23,7 @@ app.use(Toast, {
   closeButton: 'button',
   icon: true,
   rtl: false,
+  theme: 'auto',
 })
 
 app.mount('#app')
