@@ -1,0 +1,12 @@
+[allowlist]
+description = "Test environment variables and patterns that are not real secrets"
+paths = [
+    "backend/config/database.php",
+    "backend/tests/.*",
+    "frontend/tests/.*",
+]
+regexes = [
+    '''(?i)MONGODB_PASSWORD_TESTING''',
+    '''(?i)test.*password''',
+    '''(?i)testing.*secret''',
+]
