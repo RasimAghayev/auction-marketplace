@@ -35,7 +35,7 @@ env:
   REGISTRY: ghcr.io/rasimaghayev/auction-marketplace
   TAG: ${{ github.run_id }}
   APP_KEY: base64:dGVzdC1vbmx5LWNpLWtleS0zMi1ieXRlcy1wbGFjZWhvbGRlcg==
-  MONGODB_URI: mongodb://mongodb:27017/?authSource=admin
+  MONGODB_URI: mongodb://mongodb-test:27017
 
 permissions:
   contents: read
