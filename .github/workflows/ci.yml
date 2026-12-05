@@ -46,9 +46,12 @@ jobs:
     timeout-minutes: 2
     outputs:
       cache-key: ${{ github.run_id }}-${{ github.run_attempt }}
+      app-key: ${{ steps.generate.outputs.app-key }}
+      mongodb-uri: ${{ steps.generate.outputs.mongodb-uri }}
     steps:
       - uses: actions/checkout@v4
       - name: Generate throwaway local secret files (never committed, CI-only)
+        id: generate
         run: |
           mkdir -p secrets
           openssl rand -base64 32 > secrets/mongodb_root_password.txt
@@ -60,6 +63,13 @@ jobs:
           echo "ci-admin" > secrets/redis_commander_user.txt
           openssl rand -base64 32 > secrets/grafana_admin_password.txt
           echo "ci-admin" > secrets/grafana_admin_user.txt
+          APP_KEY="base64:$(openssl rand -base64 32)"
+          MONGO_PASSWORD="$(openssl rand -hex 16)"
+          MONGODB_URI="mongodb://ci-admin:${MONGO_PASSWORD}@mongodb:27017/?authSource=admin"
+          echo "::add-mask::$APP_KEY"
+          echo "::add-mask::$MONGODB_URI"
+          echo "app-key=$APP_KEY" >> "$GITHUB_OUTPUT"
+          echo "mongodb-uri=$MONGODB_URI" >> "$GITHUB_OUTPUT"
       - name: Upload secrets as a run-scoped artifact
         uses: actions/upload-artifact@v4
         with:
@@ -126,6 +136,9 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -155,7 +168,6 @@ jobs:
           docker compose -f "$COMPOSE_FILE" ps
           exit 1
       - name: Run backend test suite in Docker (test-backend profile)
-        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend php artisan test --parallel
       - name: Collect logs on failure
@@ -170,6 +182,9 @@ jobs:
     needs: [prepare-secrets, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -201,9 +216,12 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -222,24 +240,16 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run Pint fix in Docker (test-backend profile)
         run: |
-          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint"
-      - name: Commit and push Pint fixes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet; then
-            git add -A
-            git commit -m "style: fix code style with Pint [skip ci]"
-            git push
-          else
-            echo "No code style changes to commit"
-          fi
+          REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/pint --test"
 
   stan:
     name: Static analysis (PHPStan)
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -257,7 +267,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Run PHPStan in Docker (test-backend profile)
-        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend sh -c "./vendor/bin/phpstan analyse --memory-limit=2G"
 
@@ -266,6 +275,9 @@ jobs:
     needs: [prepare-secrets, build-test-image, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -283,11 +295,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Composer audit in Docker (test-backend profile)
-        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile backend-test run --rm test-backend composer audit --locked
       - name: NPM audit in Docker (test-frontend profile)
-        continue-on-error: true
         run: |
           REGISTRY="${{ env.REGISTRY }}" TAG="${{ env.TAG }}" docker compose -f "$COMPOSE_FILE" --profile frontend-test run --rm test-frontend npm audit --audit-level=high
 
@@ -316,6 +326,9 @@ jobs:
     needs: prepare-secrets
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
+      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
