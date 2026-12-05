@@ -117,7 +117,7 @@ services:
   # Nginx - dev config with extra ports
   nginx:
     volumes:
-      - ./docker/nginx/dev.conf:/etc/nginx/nginx.conf:ro
+      - ../docker/nginx/dev.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "80:80"
       - "443:443"
