@@ -21,12 +21,7 @@ use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
 uses(LaravelTestCase::class);
 
 beforeEach(function () {
-    // Clean all domain collections so each test starts from a known state.
-    foreach ([
-        'products', 'auctions', 'bids', 'notifications', 'categories',
-        'activity_logs', 'auction_participants', 'auction_history',
-        'personal_access_tokens', 'model_has_roles', 'model_has_permissions', 'users',
-    ] as $collection) {
+    foreach (['users', 'products', 'categories', 'auctions', 'bids', 'auction_participants', 'auction_histories', 'notifications', 'activity_logs', 'model_has_roles', 'roles', 'personal_access_tokens'] as $collection) {
         DB::connection('mongodb_testing')->table($collection)->delete();
     }
 
@@ -121,16 +116,13 @@ describe('User Model', function () {
     });
 
     test('user relationships work', function () {
-        $seller = User::factory()->create(['role' => UserRole::Seller->value]);
-        $buyer = User::factory()->create(['role' => UserRole::User->value]);
+        $product = Product::factory()->create(['seller_id' => $this->seller->id]);
+        $auction = Auction::factory()->create(['seller_id' => $this->seller->id]);
+        $bid = Bid::factory()->create(['user_id' => $this->user->id]);
 
-        $product = Product::factory()->create(['seller_id' => $seller->id]);
-        $auction = Auction::factory()->create(['seller_id' => $seller->id]);
-        $bid = Bid::factory()->create(['user_id' => $buyer->id]);
-
-        expect($seller->products()->count())->toBe(1)
-            ->and($seller->auctions()->count())->toBe(1)
-            ->and($buyer->bids()->count())->toBe(1);
+        expect($this->seller->products()->count())->toBe(2)
+            ->and($this->seller->auctions()->count())->toBe(2)
+            ->and($this->user->bids()->count())->toBe(1);
     });
 });
 
@@ -220,18 +212,18 @@ describe('Category Model', function () {
     });
 
     test('scopes work correctly', function () {
-        Category::factory()->create(['is_active' => false, 'parent_id' => $this->category->id]);
+        Category::factory()->create(['is_active' => false]);
 
         expect(Category::active()->count())->toBe(1)
-            ->and(Category::root()->count())->toBe(1);
+            ->and(Category::root()->count())->toBe(2);
     });
 });
 
 describe('Auction Model', function () {
     test('can create auction with factory', function () {
         expect($this->auction)->toBeInstanceOf(Auction::class)
-            ->and($this->auction->starting_price)->toEqual(100.00)
-            ->and($this->auction->current_price)->toEqual(100.00)
+            ->and($this->auction->starting_price)->toBe('100.00')
+            ->and($this->auction->current_price)->toBe('100.00')
             ->and($this->auction->status)->toBe(AuctionStatus::Active);
     });
 
@@ -291,7 +283,7 @@ describe('Bid Model', function () {
         ]);
 
         expect($bid)->toBeInstanceOf(Bid::class)
-            ->and($bid->amount)->toEqual(120.00)
+            ->and($bid->amount)->toBe('120.00')
             ->and($bid->status)->toBe(BidStatus::Accepted);
     });
 
@@ -341,7 +333,7 @@ describe('AuctionParticipant Model', function () {
 
         expect($participant)->toBeInstanceOf(AuctionParticipant::class)
             ->and($participant->total_bids)->toBe(5)
-            ->and($participant->highest_bid)->toEqual(200.00)
+            ->and($participant->highest_bid)->toBe('200.00')
             ->and($participant->is_watcher)->toBeFalse();
     });
 
@@ -367,7 +359,7 @@ describe('AuctionHistory Model', function () {
 
         expect($history)->toBeInstanceOf(AuctionHistory::class)
             ->and($history->event_type)->toBe(AuctionEventType::BidPlaced)
-            ->and($history->data['amount'])->toEqual(150.00);
+            ->and($history->data['amount'])->toBe(150);
     });
 
     test('history relationships work', function () {

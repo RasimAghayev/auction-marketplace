@@ -39,6 +39,11 @@ class Bid extends BaseModel
             ->dontLogEmptyChanges();
     }
 
+    public function getRouteKeyName(): string
+    {
+        return '_id';
+    }
+
     public function auction()
     {
         return $this->belongsTo(Auction::class, 'auction_id');
