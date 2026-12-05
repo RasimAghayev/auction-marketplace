@@ -34,6 +34,8 @@ env:
   COMPOSE_FILE: infra/compose.yaml
   REGISTRY: ghcr.io/rasimaghayev/auction-marketplace
   TAG: ${{ github.run_id }}
+  APP_KEY: base64:dGVzdC1vbmx5LWNpLWtleS0zMi1ieXRlcy1wbGFjZWhvbGRlcg==
+  MONGODB_URI: mongodb://mongodb:27017/?authSource=admin
 
 permissions:
   contents: read
@@ -136,9 +138,6 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -182,9 +181,6 @@ jobs:
     needs: [prepare-secrets, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -216,9 +212,6 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
       contents: read
@@ -247,9 +240,6 @@ jobs:
     needs: [prepare-secrets, build-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -275,9 +265,6 @@ jobs:
     needs: [prepare-secrets, build-test-image, build-frontend-test-image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     permissions:
       packages: read
     steps:
@@ -326,9 +313,6 @@ jobs:
     needs: prepare-secrets
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      APP_KEY: ${{ needs.prepare-secrets.outputs.app-key }}
-      MONGODB_URI: ${{ needs.prepare-secrets.outputs.mongodb-uri }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
