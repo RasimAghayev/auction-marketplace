@@ -1,0 +1,16 @@
+[rules]
+# Default gitleaks rules are used; this file adds project-specific allowlists.
+
+[[allowlist]]
+description = "False positive: env() call with null fallback in database config, no hardcoded secret"
+path = "backend/config/database.php"
+rule_id = "generic-api-key"
+start_line = 21
+end_line = 21
+
+[[allowlist]]
+description = "False positive: env() call for mongodb testing username in database config"
+path = "backend/config/database.php"
+rule_id = "generic-api-key"
+start_line = 20
+end_line = 20
