@@ -125,7 +125,7 @@ services:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
       - APP_URL=${APP_URL:-http://localhost}
-      - APP_KEY=${APP_KEY:?APP_KEY is required}
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
       - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
@@ -236,7 +236,7 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=${APP_KEY:?APP_KEY is required}
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
       - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
@@ -283,7 +283,7 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=${APP_KEY:?APP_KEY is required}
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
       - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
