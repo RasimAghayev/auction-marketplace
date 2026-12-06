@@ -1,5 +1,4 @@
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
+[![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions) [![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)]
 # Auction Marketplace
 
 A distributed, production-ready online auction marketplace built with Laravel 13, Vue.js 3, MongoDB, and Redis.
