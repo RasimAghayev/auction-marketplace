@@ -240,6 +240,24 @@ docker compose -f infra/compose.yaml --profile frontend-test run --rm test-front
 docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend php artisan test --coverage
 ```
 
+## Docker Verification
+
+Run verification through Docker and the repository Make targets:
+
+```bash
+make build
+make test
+make verify
+make down
+```
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [License](LICENSE)
+
 ## Architecture Decisions
 
 ### Distributed Bidding Consistency
