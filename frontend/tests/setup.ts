@@ -3,6 +3,17 @@ import { config } from '@vue/test-utils'
 
 // Mock router
 vi.mock('vue-router', () => ({
+  createRouter: vi.fn((options) => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    go: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    currentRoute: { value: { name: 'home', params: {}, query: {} } },
+    ...options,
+  })),
+  createWebHistory: vi.fn(() => ({})),
+  createWebHashHistory: vi.fn(() => ({})),
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -16,56 +27,28 @@ vi.mock('vue-router', () => ({
     query: {},
     name: 'home',
   }),
-}))
-
-// Mock Pinia stores
-vi.mock('@/stores/auth', () => ({
-  useAuthStore: () => ({
-    user: null,
-    token: null,
-    isAuthenticated: false,
-    isAdmin: false,
-    isSeller: false,
-    setAuth: vi.fn(),
-    logout: vi.fn(),
-  }),
-}))
-
-vi.mock('@/stores/auction', () => ({
-  useAuctionStore: () => ({
-    auctions: [],
-    currentAuction: null,
-    loading: false,
-    error: null,
-    setAuctions: vi.fn(),
-    setCurrentAuction: vi.fn(),
-    updateAuction: vi.fn(),
-    addBid: vi.fn(),
-    setLoading: vi.fn(),
-    setError: vi.fn(),
-  }),
-}))
-
-vi.mock('@/stores/notification', () => ({
-  useNotificationStore: () => ({
-    notifications: [],
-    unreadCount: 0,
-    loading: false,
-    addNotification: vi.fn(),
-    markAsRead: vi.fn(),
-    markAllAsRead: vi.fn(),
-    removeNotification: vi.fn(),
-  }),
+  RouterLink: { template: '<a><slot /></a>', props: ['to'] },
+  RouterView: { template: '<div><slot /></div>' },
 }))
 
 // Mock axios
 vi.mock('axios', () => ({
   default: {
+    defaults: {
+      headers: {
+        common: {},
+      },
+    },
     get: vi.fn(),
     post: vi.fn(),
     put: vi.fn(),
     delete: vi.fn(),
     create: vi.fn(() => ({
+      defaults: {
+        headers: {
+          common: {},
+        },
+      },
       get: vi.fn(),
       post: vi.fn(),
       put: vi.fn(),

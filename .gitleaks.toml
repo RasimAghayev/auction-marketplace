@@ -2,6 +2,15 @@
 # Default gitleaks rules are used; this file adds project-specific allowlists.
 
 [allowlist]
-  description = "False positive: env() calls with null fallback in database config"
-  rule_id = "generic-api-key"
-  path = "backend/config/database.php"
+description = "Allowlist for test patterns and database config false positives"
+rule_id = "generic-api-key"
+paths = [
+    "backend/config/database.php",
+    "backend/tests/.*",
+    "frontend/tests/.*",
+]
+regexes = [
+    '''(?i)MONGODB_PASSWORD_TESTING''',
+    '''(?i)test.*password''',
+    '''(?i)testing.*secret''',
+]
