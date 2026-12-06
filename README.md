@@ -1,5 +1,4 @@
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
+[![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions) [![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)]
 # Auction Marketplace
 
 A distributed, production-ready online auction marketplace built with Laravel 13, Vue.js 3, MongoDB, and Redis.
@@ -240,6 +239,24 @@ docker compose -f infra/compose.yaml --profile frontend-test run --rm test-front
 # Run with coverage
 docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend php artisan test --coverage
 ```
+
+## Docker Verification
+
+Run verification through Docker and the repository Make targets:
+
+```bash
+make build
+make test
+make verify
+make down
+```
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [License](LICENSE)
 
 ## Architecture Decisions
 

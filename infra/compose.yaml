@@ -125,9 +125,9 @@ services:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
       - APP_URL=${APP_URL:-http://localhost}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -236,9 +236,9 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -283,9 +283,9 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
