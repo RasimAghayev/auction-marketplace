@@ -1,12 +1,14 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': new URL('./src', import.meta.url).pathname,
     },
   },
   server: {
@@ -34,9 +36,13 @@ export default defineConfig({
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['vue', 'vue-router', 'pinia', 'axios'],
-          ui: ['@headlessui/vue', '@heroicons/vue'],
+        manualChunks: (id) => {
+          if (id.includes('vue') || id.includes('vue-router') || id.includes('pinia') || id.includes('axios')) {
+            return 'vendor'
+          }
+          if (id.includes('@headlessui') || id.includes('@heroicons')) {
+            return 'ui'
+          }
         },
       },
     },
