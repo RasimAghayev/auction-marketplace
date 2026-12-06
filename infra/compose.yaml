@@ -127,7 +127,7 @@ services:
       - APP_URL=${APP_URL:-http://localhost}
       - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -238,7 +238,7 @@ services:
       - APP_DEBUG=${APP_DEBUG:-false}
       - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -285,7 +285,7 @@ services:
       - APP_DEBUG=${APP_DEBUG:-false}
       - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:?MONGODB_URI is required}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
