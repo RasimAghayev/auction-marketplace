@@ -60,3 +60,8 @@ backend/storage/framework/testing/
 *.backup
 *.bak
 *.orig
+# Repo standards: secrets and IDE artifacts (CLAUDE.md)
+!.env.example
+id_rsa*
+id_ed25519*
+
