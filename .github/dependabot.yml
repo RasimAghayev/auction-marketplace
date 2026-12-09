@@ -1,9 +1,10 @@
-version: 2
+﻿version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
       interval: "daily"
+    target-branch: "preview"
     open-pull-requests-limit: 10
     base-branches:
       - "main"
@@ -11,3 +12,4 @@ updates:
       security-updates:
         update-types:
           - "security"
+
