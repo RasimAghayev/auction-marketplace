@@ -1,1 +1,124 @@
-{"$schema":"https://docs.renovatebot.com/renovate-schema.json","baseBranches":["preview"],"automerge":false,"prCreation":"immediate","schedule":["before 5am on Monday"]}
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":prConcurrentLimit10",
+    ":prHourlyLimit2"
+  ],
+  "baseBranches": ["preview", "test"],
+  "branchPrefix": "renovate/",
+  "prCreation": "immediate",
+  "schedule": ["before 5am on Monday"],
+  "timezone": "UTC",
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "requiredStatusChecks": ["ci/lint", "ci/test", "ci/security"],
+  "packageRules": [
+    {
+      "matchPackageNames": ["vite", "@vitejs/plugin-vue", "vitest", "@vitest/*", "@vue/test-utils", "playwright", "@playwright/test"],
+      "groupName": "frontend-test-tools",
+      "automerge": true,
+      "automergeType": "pr",
+      "schedule": ["before 5am on Monday"],
+      "labels": ["frontend", "testing"]
+    },
+    {
+      "matchPackageNames": ["vue", "vue-router", "pinia", "@vueuse/core", "@headlessui/vue", "@heroicons/vue", "vue3-toastify", "laravel-echo", "pusher-js", "axios", "zod", "date-fns"],
+      "groupName": "frontend-core",
+      "automerge": false,
+      "labels": ["frontend", "dependencies"]
+    },
+    {
+      "matchPackageNames": ["tailwindcss", "postcss", "autoprefixer", "prettier", "prettier-plugin-tailwindcss", "eslint", "eslint-plugin-vue", "@vue/eslint-config-typescript", "typescript", "vue-tsc"],
+      "groupName": "frontend-build-tools",
+      "automerge": true,
+      "automergeType": "pr",
+      "labels": ["frontend", "build"]
+    },
+    {
+      "matchPackageNames": ["laravel/framework", "laravel/reverb", "laravel/sanctum", "laravel/pint", "laravel/sail", "inertiajs/inertia-laravel", "darkaonline/l5-swagger", "spatie/laravel-*", "mongodb/laravel-mongodb", "predis/predis", "ramsey/uuid", "symfony/uid", "brick/math"],
+      "groupName": "backend-laravel",
+      "automerge": false,
+      "labels": ["backend", "laravel"]
+    },
+    {
+      "matchPackageNames": ["phpunit/phpunit", "pestphp/pest", "pestphp/pest-plugin-laravel", "mockery/mockery", "nunomaduro/collision", "fakerphp/faker", "phpstan/phpstan", "larastan/larastan"],
+      "groupName": "backend-testing",
+      "automerge": true,
+      "automergeType": "pr",
+      "labels": ["backend", "testing"]
+    },
+    {
+      "matchPackageNames": ["docker.io/library/php", "docker.io/library/nginx", "docker.io/library/mongo", "docker.io/library/redis", "docker.io/library/node"],
+      "groupName": "docker-base-images",
+      "automerge": false,
+      "labels": ["docker", "infrastructure"]
+    },
+    {
+      "matchPackageNames": ["*"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "schedule": ["before 5am on Monday"],
+      "labels": ["patch-update"]
+    },
+    {
+      "matchPackageNames": ["*"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "schedule": ["before 5am on Monday"],
+      "labels": ["minor-update"]
+    },
+    {
+      "matchPackageNames": ["*"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["major-update"]
+    },
+    {
+      "matchPackageNames": ["*"],
+      "matchDatasources": ["github-actions"],
+      "groupName": "github-actions",
+      "automerge": true,
+      "automergeType": "pr",
+      "labels": ["github-actions"]
+    }
+  ],
+  "github-actions": {
+    "enabled": true,
+    "fileMatch": [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+  },
+  "dockerfile": {
+    "enabled": true,
+    "fileMatch": ["infra/docker/**/Dockerfile", "Dockerfile*"]
+  },
+  "composer": {
+    "enabled": true,
+    "fileMatch": ["backend/composer.json"]
+  },
+  "npm": {
+    "enabled": true,
+    "fileMatch": ["frontend/package.json"]
+  },
+  "regexManagers": [
+    {
+      "fileMatch": ["infra/compose.yaml", "infra/compose.prod.yaml", "infra/compose.override.yaml"],
+      "matchStrings": [
+        "image:\\s*(?<depName>[^:]+):(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "ignorePaths": [
+    "secrets/**",
+    "tmp/**",
+    "docs/**/*.md"
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security", "vulnerability"]
+  }
+}

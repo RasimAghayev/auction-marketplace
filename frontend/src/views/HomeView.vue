@@ -5,6 +5,7 @@ import { useCategoryStore } from '@/stores/category'
 import { formatCurrency, formatRelativeTime } from '@/utils/helpers'
 import type { Auction, Category } from '@/types'
 import { RouterLink } from 'vue-router'
+import { logger } from '@/services/logger'
 
 const auctionStore = useAuctionStore()
 const categoryStore = useCategoryStore()
@@ -31,7 +32,7 @@ async function fetchHomeData() {
     upcomingAuctions.value = upcomingRes.data
     categories.value = categoriesRes.data
   } catch (error) {
-    console.error('Failed to fetch home data:', error)
+    logger.error('Failed to fetch home data', { error: error instanceof Error ? error.message : String(error) })
   } finally {
     loading.value = false
   }
