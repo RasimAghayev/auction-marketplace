@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { RouterLink } from 'vue-router'
 import type { Category } from '@/types'
+import { logger } from '@/services/logger'
 
 const categoryStore = useCategoryStore()
 const categories = ref<Category[]>([])
@@ -15,7 +16,7 @@ async function fetchCategories() {
     const res = await categoryStore.fetchCategories({ is_active: true })
     categories.value = res.data
   } catch (error) {
-    console.error('Failed to fetch categories:', error)
+    logger.error('Failed to fetch categories', { error: error instanceof Error ? error.message : String(error) })
   } finally {
     loading.value = false
   }

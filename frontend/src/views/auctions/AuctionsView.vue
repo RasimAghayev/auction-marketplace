@@ -5,6 +5,7 @@ import { useCategoryStore } from '@/stores/category'
 import { RouterLink } from 'vue-router'
 import type { Auction, Category, AuctionFilters } from '@/types'
 import CategoryTree from '@/components/CategoryTree.vue'
+import { logger } from '@/services/logger'
 
 const auctionStore = useAuctionStore()
 const categoryStore = useCategoryStore()
@@ -28,7 +29,7 @@ async function fetchCategories() {
     const res = await categoryStore.fetchCategories({ is_active: true })
     categories.value = res.data
   } catch (error) {
-    console.error('Failed to fetch categories:', error)
+    logger.error('Failed to fetch categories', { error: error instanceof Error ? error.message : String(error) })
   }
 }
 
@@ -47,7 +48,7 @@ async function fetchAuctions() {
     auctions.value = res.data
     pagination.value = { ...pagination.value, ...res.meta }
   } catch (error) {
-    console.error('Failed to fetch auctions:', error)
+    logger.error('Failed to fetch auctions', { error: error instanceof Error ? error.message : String(error) })
   } finally {
     loading.value = false
   }
