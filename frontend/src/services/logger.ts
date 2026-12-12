@@ -1,4 +1,4 @@
-import type { LogLevel, LogEntry, LoggerConfig } from '@/types/logger'
+import type { LogLevel, LogEntry, LoggerConfig } from '@/types'
 
 const DEFAULT_CONFIG: LoggerConfig = {
   level: import.meta.env.PROD ? 'warn' : 'debug',
