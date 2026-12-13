@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { formatCurrency, formatRelativeTime, formatTimeRemaining } from '@/utils/helpers'
 import type { Auction } from '@/types'
 import { RouterLink } from 'vue-router'
+import { logger } from '@/services/logger'
 
 const route = useRoute()
 const auctionStore = useAuctionStore()
@@ -17,7 +18,7 @@ async function fetchAuction() {
     const res = await auctionStore.fetchAuction(route.params.id as string)
     auction.value = res.data
   } catch (error) {
-    console.error('Failed to fetch auction:', error)
+    logger.error('Failed to fetch auction', { error: error instanceof Error ? error.message : String(error) })
   } finally {
     loading.value = false
   }

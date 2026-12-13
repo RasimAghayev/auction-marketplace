@@ -194,3 +194,21 @@ export interface ProductFilters {
   page?: number
   per_page?: number
 }
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal'
+
+export interface LogEntry {
+  timestamp: string
+  level: LogLevel
+  message: string
+  meta?: Record<string, unknown>
+  context: Record<string, unknown>
+}
+
+export interface LoggerConfig {
+  level: LogLevel
+  enableConsole: boolean
+  enableRemote: boolean
+  remoteEndpoint: string
+  maxEntries: number
+}
