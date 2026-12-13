@@ -3,10 +3,10 @@
 return [
     'apps' => [
         [
-            'id' => env('REVERB_APP_ID', 'auction-app'),
+            'id' => env('REVERB_APP_ID'),
             'name' => env('APP_NAME', 'Auction Marketplace'),
-            'key' => env('REVERB_APP_KEY', 'auction-key'),
-            'secret' => env('REVERB_APP_SECRET', 'auction-secret'),
+            'key' => env('REVERB_APP_KEY'),
+            'secret' => env('REVERB_APP_SECRET'),
             'enable_client_messages' => false,
             'enable_statistics' => true,
             'path' => env('REVERB_PATH', '/app'),

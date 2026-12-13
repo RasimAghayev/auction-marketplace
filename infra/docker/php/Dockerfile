@@ -111,6 +111,13 @@ RUN pecl install xdebug \
 # Copy vendor from builder
 COPY --from=builder /var/www/html/vendor ./vendor
 
+# Copy composer files for dev deps
+COPY --chown=app:app composer.json composer.lock* ./
+
+# Install dev dependencies (pint, phpstan, etc.)
+RUN --mount=type=cache,target=/tmp/composer-cache,id=composer-dev,uid=1000,gid=1000 \
+    composer install --dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --no-scripts
+
 # Copy application code for dev
 COPY --chown=app:app . .
 

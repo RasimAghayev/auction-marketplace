@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'mode' => env('L5_SWAGGER_SCAN_MODE', 'classic'),
     'generate_always' => env('L5_SWAGGER_GENERATE_ALWAYS', false),
     'generate_yaml_copy' => env('L5_SWAGGER_GENERATE_YAML_COPY', false),
     'proxy' => env('L5_SWAGGER_PROXY', false),
