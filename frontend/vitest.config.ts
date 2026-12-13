@@ -11,7 +11,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/**/*.test.{ts,tsx}'],
+    include: ['tests/unit/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
@@ -31,14 +31,6 @@ export default defineConfig({
         lines: 80,
       },
     },
-    projects: [
-      {
-        name: 'unit',
-        test: {
-          include: ['tests/unit/**/*.test.{ts,tsx}'],
-        },
-      },
-    ],
     pool: 'forks',
     poolOptions: {
       forks: {

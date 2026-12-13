@@ -1,6 +1,4 @@
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
+[![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions) [![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)]
 # Auction Marketplace
 
 A distributed, production-ready online auction marketplace built with Laravel 13, Vue.js 3, MongoDB, and Redis.
@@ -18,7 +16,7 @@ A distributed, production-ready online auction marketplace built with Laravel 13
 ## Technology Stack
 
 ### Backend
-- PHP 8.3+
+- PHP 8.5+
 - Laravel 13+
 - MongoDB (primary database)
 - Redis (caching, queues, real-time coordination)
@@ -61,7 +59,7 @@ auction-marketplace/
 │   ├── database/
 │   ├── routes/
 │   ├── tests/
-│   └── docker/
+│   └── infra/
 ├── frontend/                # Vue.js 3 App
 │   ├── src/
 │   │   ├── components/
@@ -75,13 +73,20 @@ auction-marketplace/
 │   │   ├── composables/
 │   │   └── plugins/
 │   └── public/
-├── docker/
-│   ├── nginx/
-│   ├── mongodb/
-│   ├── redis/
-│   └── php/
-├── docker-compose.yml
-└── .env.example
+├── infra/
+│   ├── docker/
+│   │   ├── nginx/
+│   │   ├── mongodb/
+│   │   ├── redis/
+│   │   ├── php/
+│   │   └── frontend/
+│   ├── compose.yaml
+│   ├── compose.prod.yaml
+│   ├── compose.override.yaml
+│   └── docker-bake.hcl
+├── secrets/                 # Gitignored secret files
+├── .env.example
+└── Makefile
 ```
 
 ## Quick Start
@@ -107,33 +112,33 @@ auction-marketplace/
 
 3. **Start all services**
    ```bash
-   docker compose up -d --build
+   docker compose -f infra/compose.yaml up -d --build
    ```
 
 4. **Install backend dependencies**
    ```bash
-   docker compose exec backend composer install
+   docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend composer install --no-interaction
    ```
 
 5. **Run migrations and seeders**
    ```bash
-   docker compose exec backend php artisan migrate --seed
+   docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend php artisan migrate --seed
    ```
 
 6. **Install frontend dependencies**
    ```bash
-   docker compose exec frontend npm install
+   docker compose -f infra/compose.yaml --profile frontend-test run --rm test-frontend npm install
    ```
 
 7. **Build frontend assets**
    ```bash
-   docker compose exec frontend npm run build
+   docker compose -f infra/compose.yaml --profile frontend-test run --rm test-frontend npm run build:prod
    ```
 
 8. **Access the application**
    - Frontend: http://localhost
    - API: http://localhost/api
-   - Reverb WebSocket: ws://localhost:8080
+   - Reverb WebSocket: ws://localhost:8081
 
 ### Production Deployment
 
@@ -145,7 +150,7 @@ auction-marketplace/
 
 2. **Deploy with Docker Compose**
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d --build
    ```
 
 ## Services
@@ -157,7 +162,7 @@ auction-marketplace/
 | Frontend | 80 | Vue.js app (served by Nginx) |
 | MongoDB | 27017 | Primary database |
 | Redis | 6379 | Cache, queues, pub/sub |
-| Reverb | 8080 | WebSocket server |
+| Reverb | 8081 | WebSocket server |
 | Queue Workers | - | Background job processing |
 | Scheduler | - | Cron job execution |
 
@@ -222,24 +227,36 @@ auction-marketplace/
 ## Testing
 
 ```bash
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
 # Run all tests
-docker compose exec backend php artisan test
+make test
 
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
+# Run backend tests only
+docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend
+
+# Run frontend tests only
+docker compose -f infra/compose.yaml --profile frontend-test run --rm test-frontend
+
 # Run with coverage
-docker compose exec backend php artisan test --coverage
-
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# ![GHCR](https://img.shields.io/badge/ghcr.io-auction--marketplace-blue)
-# [![CI](https://github.com/RasimAghayev/auction-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/RasimAghayev/auction-marketplace/actions)
-# Run specific test
-docker compose exec backend php artisan test --filter=BidTest
+docker compose -f infra/compose.yaml --profile backend-test run --rm test-backend php artisan test --coverage
 ```
+
+## Docker Verification
+
+Run verification through Docker and the repository Make targets:
+
+```bash
+make build
+make test
+make verify
+make down
+```
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [License](LICENSE)
 
 ## Architecture Decisions
 
@@ -277,8 +294,8 @@ docker compose exec backend php artisan test --filter=BidTest
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Run tests and linting
-5. Submit a pull request
+4. Run tests and linting (`make verify`)
+5. Submit a pull request to `test` branch
 
 ## License
 

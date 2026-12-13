@@ -2,7 +2,6 @@
 import { RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
-import Toast from 'vue-toastification'
 
 const authStore = useAuthStore()
 const themeStore = useThemeStore()

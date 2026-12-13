@@ -8,16 +8,16 @@ services:
   # ============================================================
 
   mongodb:
-    image: mongo:8.0
+    image: mongo:8.0.38
     container_name: auction-mongodb
-    profiles: ["core"]
+    profiles: ["core", "backend-test"]
     environment:
       - MONGO_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongodb_root_username
       - MONGO_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongodb_root_password
       - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
     volumes:
       - mongodb_data:/data/db
-      - ./docker/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+      - ../docker/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
     networks:
       - backend-internal
     healthcheck:
@@ -45,13 +45,13 @@ services:
         max-file: "3"
 
   redis:
-    image: redis:8.0-alpine
+    image: redis:8.12.0-alpine
     container_name: auction-redis
-    profiles: ["core"]
+    profiles: ["core", "backend-test"]
     command: redis-server /usr/local/etc/redis/redis.conf
     volumes:
       - redis_data:/data
-      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ../docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     networks:
       - backend-internal
     healthcheck:
@@ -60,6 +60,38 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Test MongoDB without authentication (backend-test profile)
+  mongodb-test:
+    image: mongo:8.0.38
+    container_name: auction-mongodb-test
+    profiles: ["backend-test"]
+    environment:
+      - MONGO_INITDB_DATABASE=auction_marketplace_test
+    volumes:
+      - mongodb_test_data:/data/db
+    networks:
+      - backend-internal
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
     deploy:
       resources:
@@ -93,9 +125,9 @@ services:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
       - APP_URL=${APP_URL:-http://localhost}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -107,8 +139,8 @@ services:
       - CACHE_DRIVER=redis
       - SESSION_DRIVER=redis
     volumes:
-      - ./backend/storage:/var/www/html/storage:rw
-      - ./backend/bootstrap/cache:/var/www/html/bootstrap/cache:rw
+      - ../backend/storage:/var/www/html/storage:rw
+      - ../backend/bootstrap/cache:/var/www/html/bootstrap/cache:rw
     networks:
       - backend-internal
       - frontend-network
@@ -204,9 +236,9 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -251,9 +283,9 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - APP_DEBUG=${APP_DEBUG:-false}
-      - APP_KEY=base64:5tHlvpjXZZ6E5WHImfqNWTp+xI9I3DeLpaT0kUdHNmE=
+      - APP_KEY=${APP_KEY:-}
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://admin:f841mu3Nmi1cUZme755cX%2FTCWyB13ZeHoohRUe3WqmQ%3D@mongodb:27017/?authSource=admin}
+      - MONGODB_URI=${MONGODB_URI:-}
       - MONGODB_DATABASE=${MONGODB_DATABASE:-auction_marketplace}
       - REDIS_HOST=redis
       - REDIS_PASSWORD_FILE=/run/secrets/redis_password
@@ -295,7 +327,7 @@ services:
       target: production
     image: ${REGISTRY:-local}/auction-frontend:${TAG:-latest}
     container_name: auction-frontend
-    profiles: ["core"]
+    profiles: ["core", "frontend-test"]
     networks:
       - frontend-network
     restart: unless-stopped
@@ -314,17 +346,17 @@ services:
         max-file: "3"
 
   nginx:
-    image: nginx:1.31-alpine
+    image: nginx:1.31.10-alpine
     container_name: auction-nginx
     profiles: ["core"]
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./backend/public:/var/www/html/public:ro
-      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ../docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../docker/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ../backend/public:/var/www/html/public:ro
+      - ../frontend/dist:/usr/share/nginx/html:ro
     networks:
       - frontend-network
     depends_on:
@@ -359,7 +391,7 @@ services:
 
   # MongoDB Express - database admin UI (debug profile)
   mongo-express:
-    image: mongo-express:1.0-alpine
+    image: mongo-express:1.0.2-20-alpine3.19
     container_name: auction-mongo-express
     profiles: ["debug", "admin"]
     environment:
@@ -394,7 +426,7 @@ services:
 
   # Redis Commander - Redis admin UI (debug profile)
   redis-commander:
-    image: rediscommander/redis-commander:latest
+    image: ghcr.io/joeferner/redis-commander:0.9.1
     container_name: auction-redis-commander
     profiles: ["debug", "admin"]
     environment:
@@ -425,11 +457,11 @@ services:
 
   # Prometheus metrics (monitoring profile)
   prometheus:
-    image: prom/prometheus:v2.55.0
+    image: prom/prometheus:v2.55.1
     container_name: auction-prometheus
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -455,7 +487,7 @@ services:
 
   # Grafana dashboards (monitoring profile)
   grafana:
-    image: grafana/grafana:11.1.0
+    image: grafana/grafana:11.5.2
     container_name: auction-grafana
     profiles: ["monitoring"]
     environment:
@@ -463,7 +495,7 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD_FILE=/run/secrets/grafana_admin_password
       - GF_INSTALL_PLUGINS=grafana-piechart-panel
     volumes:
-      - ./docker/monitoring/grafana:/etc/grafana/provisioning:ro
+      - ../docker/monitoring/grafana:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana
     ports:
       - "3000:3000"
@@ -489,11 +521,11 @@ services:
 
   # Log aggregation - Loki (monitoring profile)
   loki:
-    image: grafana/loki:3.1.0
+    image: grafana/loki:3.7.11
     container_name: auction-loki
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - ../docker/monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
     ports:
       - "3100:3100"
@@ -513,11 +545,11 @@ services:
 
   # Promtail for log collection (monitoring profile)
   promtail:
-    image: grafana/promtail:3.1.0
+    image: grafana/promtail:3.6.11
     container_name: auction-promtail
     profiles: ["monitoring"]
     volumes:
-      - ./docker/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      - ../docker/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
       - /var/log:/var/log:ro
     networks:
@@ -559,7 +591,7 @@ services:
       - QUEUE_CONNECTION=redis
       - CACHE_DRIVER=redis
     volumes:
-      - ./backend:/var/www/html
+      - ../backend:/var/www/html
     networks:
       - backend-internal
     depends_on:
@@ -577,38 +609,26 @@ services:
 
   # Backend unit/feature test runner (testing profile)
   test-backend:
-    build:
-      context: ../backend
-      dockerfile: ../infra/docker/php/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-backend:${TAG:-latest}
     container_name: auction-test-backend
     profiles: ["testing", "backend-test"]
-    command: >
-      sh -c "composer install --no-interaction && php artisan test --parallel"
+    command: php artisan test --parallel
     environment:
       - APP_ENV=testing
       - APP_DEBUG=true
       - DB_CONNECTION=mongodb
-      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017}
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb-test:27017}
       - MONGODB_DATABASE=auction_marketplace_test
-      - REDIS_HOST=redis
-      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
-      - REDIS_PORT=6379
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
-    volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests:/var/www/html/tests:ro
     networks:
       - backend-internal
     depends_on:
-      mongodb:
+      mongodb-test:
         condition: service_healthy
-      redis:
-        condition: service_healthy
-    secrets:
-      - redis_password
+    extra_hosts:
+      - "github.com:140.82.121.4"
+      - "repo.packagist.org:185.85.0.1"
     deploy:
       resources:
         limits:
@@ -617,15 +637,10 @@ services:
 
   # Backend BDD test runner (testing profile)
   test-bdd:
-    build:
-      context: ../backend
-      dockerfile: ../infra/docker/php/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-bdd:${TAG:-latest}
     container_name: auction-test-bdd
     profiles: ["testing", "bdd-test"]
-    command: >
-      sh -c "composer install --no-interaction && php artisan test tests/BDD --parallel"
+    command: php artisan test tests/BDD --parallel
     environment:
       - APP_ENV=testing
       - APP_DEBUG=true
@@ -637,9 +652,6 @@ services:
       - REDIS_PORT=6379
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
-    volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests/BDD:/var/www/html/tests/BDD:ro
     networks:
       - backend-internal
     depends_on:
@@ -678,8 +690,8 @@ services:
       - QUEUE_CONNECTION=sync
       - CACHE_DRIVER=array
     volumes:
-      - ./backend:/var/www/html
-      - ./backend/tests/ATDD:/var/www/html/tests/ATDD:ro
+      - ../backend:/var/www/html
+      - ../backend/tests/ATDD:/var/www/html/tests/ATDD:ro
     networks:
       - backend-internal
     depends_on:
@@ -697,26 +709,21 @@ services:
 
   # Frontend test runner (testing profile)
   test-frontend:
-    build:
-      context: ../frontend
-      dockerfile: ../infra/docker/frontend/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-frontend:${TAG:-latest}
     container_name: auction-test-frontend
     profiles: ["testing", "frontend-test"]
-    command: >
-      sh -c "npm install && npm run test:unit -- --run"
+    command: npm run test:unit -- --run
     environment:
       - NODE_ENV=test
       - VITEST_POOL=forks
-    volumes:
-      - ./frontend:/app
-      - ./frontend/tests:/app/tests:ro
     networks:
       - frontend-network
     depends_on:
       frontend:
         condition: service_started
+    extra_hosts:
+      - "github.com:140.82.121.4"
+      - "registry.npmjs.org:151.101.0.162"
     deploy:
       resources:
         limits:
@@ -725,10 +732,6 @@ services:
 
   # Playwright E2E test runner (testing profile)
   test-e2e:
-    build:
-      context: ../frontend
-      dockerfile: ../infra/docker/frontend/Dockerfile
-      target: dev
     image: ${REGISTRY:-local}/auction-test-e2e:${TAG:-latest}
     container_name: auction-test-e2e
     profiles: ["testing", "e2e-test"]
@@ -739,8 +742,8 @@ services:
       - PLAYWRIGHT_BASE_URL=http://frontend:5173
       - API_BASE_URL=http://backend:9000/api
     volumes:
-      - ./frontend:/app
-      - ./frontend/tests/e2e:/app/tests/e2e:ro
+      - ../frontend:/app
+      - ../frontend/tests/e2e:/app/tests/e2e:ro
     networks:
       - frontend-network
       - backend-internal
@@ -770,8 +773,8 @@ services:
       - NODE_ENV=test
       - API_BASE_URL=http://backend:9000/api
     volumes:
-      - ./frontend:/app
-      - ./frontend/tests/e2e:/app/tests/e2e:ro
+      - ../frontend:/app
+      - ../frontend/tests/e2e:/app/tests/e2e:ro
     networks:
       - backend-internal
     depends_on:
@@ -814,6 +817,9 @@ volumes:
   redis_data:
     name: auction-redis-data
     driver: local
+  mongodb_test_data:
+    name: auction-mongodb-test-data
+    driver: local
   prometheus_data:
     name: auction-prometheus-data
     driver: local
@@ -830,20 +836,20 @@ volumes:
 
 secrets:
   mongodb_root_username:
-    file: ./secrets/mongodb_root_username.txt
+    file: ../secrets/mongodb_root_username.txt
   mongodb_root_password:
-    file: ./secrets/mongodb_root_password.txt
+    file: ../secrets/mongodb_root_password.txt
   redis_password:
-    file: ./secrets/redis_password.txt
+    file: ../secrets/redis_password.txt
   mongo_express_user:
-    file: ./secrets/mongo_express_user.txt
+    file: ../secrets/mongo_express_user.txt
   mongo_express_password:
-    file: ./secrets/mongo_express_password.txt
+    file: ../secrets/mongo_express_password.txt
   redis_commander_user:
-    file: ./secrets/redis_commander_user.txt
+    file: ../secrets/redis_commander_user.txt
   redis_commander_password:
-    file: ./secrets/redis_commander_password.txt
+    file: ../secrets/redis_commander_password.txt
   grafana_admin_user:
-    file: ./secrets/grafana_admin_user.txt
+    file: ../secrets/grafana_admin_user.txt
   grafana_admin_password:
-    file: ./secrets/grafana_admin_password.txt
+    file: ../secrets/grafana_admin_password.txt

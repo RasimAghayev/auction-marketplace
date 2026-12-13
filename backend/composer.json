@@ -4,11 +4,11 @@
     "description": "Distributed Auction Marketplace Backend",
     "keywords": ["laravel", "auction", "marketplace", "mongodb", "redis", "reverb"],
     "license": "MIT",
-    "require": {
-        "php": "^8.4",
+"require": {
+        "php": "^8.5",
         "brick/math": "^1.0",
-        "darkaonline/l5-swagger": "^11.4",
-        "inertiajs/inertia-laravel": "*",
+        "darkaonline/l5-swagger": "^12.0",
+        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.0",
         "laravel/reverb": "^1.14",
         "laravel/sanctum": "^4.5",
@@ -29,7 +29,9 @@
         "phpunit/phpunit": "^13.0",
         "spatie/laravel-ray": "^1.35",
         "pestphp/pest": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0"
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "phpstan/phpstan": "^2.0",
+        "larastan/larastan": "^3.15"
     },
     "autoload": {
         "psr-4": {
@@ -71,6 +73,6 @@
             "php-http/discovery": true
         }
     },
-    "minimum-stability": "stable",
+    "minimum-stability": "beta",
     "prefer-stable": true
 }
