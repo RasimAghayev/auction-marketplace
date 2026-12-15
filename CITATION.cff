@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "auction-marketplace"
+abstract: "Laravel 13 and Vue 3 auction marketplace with MongoDB, Redis, Docker Compose, WebSockets and real-time bidding."
+type: software
+authors:
+  - family-names: "Aghayev"
+    given-names: "Rasim"
+repository-code: "https://github.com/RasimAghayev/auction-marketplace"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-15"
+keywords: []
