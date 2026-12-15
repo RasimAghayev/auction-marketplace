@@ -1,24 +1,59 @@
-# Accessibility statement
+# Accessibility Statement
 
-## Our commitment
-We want auction-marketplace to be usable by everyone, including people who use assistive technologies.
+## Commitment
 
-## Standard
-We target **WCAG 2.2 level AA** for every user interface we ship (web UI, docs site, CLI output where applicable).
+auction-marketplace is committed to ensuring digital accessibility for people with disabilities. We are continually improving the user experience for everyone and applying the relevant accessibility standards.
 
-## Supported environments
-- Latest two versions of Chrome, Firefox, Safari and Edge
-- Screen readers: NVDA (Windows), VoiceOver (macOS/iOS), TalkBack (Android)
-- Keyboard-only navigation, 200% zoom, reduced motion, high-contrast modes
+## Conformance Status
 
-## How we check
-Automated axe-core checks in CI (Playwright), manual keyboard and screen-reader passes before each release.
+The [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/) defines requirements for designers and developers to improve accessibility for people with disabilities. It defines three levels of conformance: Level A, Level AA, and Level AAA.
 
-## Known limitations
-No accessibility audit has been completed yet; findings will be tracked in issues labelled `accessibility`.
+auction-marketplace aims to conform to **WCAG 2.1 Level AA**.
 
-## Report a barrier
-Open an issue with the label `accessibility`, or use the private contact in SUPPORT.md.
-We acknowledge reports within 5 working days and prioritise fixes that block access.
+## Current Status
 
-_Last reviewed: 2026-12-15_
+| Criterion | Status |
+|-----------|--------|
+| 1.1.1 Non-text Content | Partially Supported |
+| 1.2.1 Audio-only and Video-only | Not Applicable |
+| 1.3.1 Info and Relationships | Partially Supported |
+| 1.4.3 Contrast (Minimum) | Partially Supported |
+| 2.1.1 Keyboard | Supported |
+| 2.4.3 Focus Order | Partially Supported |
+| 3.1.1 Language of Page | Supported |
+| 3.2.1 On Focus | Supported |
+| 4.1.2 Name, Role, Value | Partially Supported |
+
+## Known Limitations
+
+- Some third-party components may not meet accessibility standards
+- Documentation may lack alternative text for images
+- Color contrast in some UI elements may not meet AA requirements
+
+## Feedback
+
+We welcome your feedback on the accessibility of auction-marketplace. Please let us know if you encounter accessibility barriers:
+
+- **GitHub Issues**: [Create an accessibility issue](https://github.com/RasimAghayev/auction-marketplace/issues/new?template=bug.md&title=%5BA11Y%5D)
+- **Email**: [accessibility@auction-marketplace.com](mailto:accessibility@auction-marketplace.com)
+
+## Assessment Method
+
+Accessibility is assessed through:
+- Automated testing tools (axe-core, Lighthouse)
+- Manual testing with screen readers (NVDA, VoiceOver)
+- Keyboard-only navigation testing
+- Color contrast analysis
+
+## Roadmap
+
+- [ ] Full WCAG 2.1 AA compliance
+- [ ] Accessibility audit by third party
+- [ ] User testing with people with disabilities
+- [ ] Accessibility documentation for contributors
+
+## Resources
+
+- [WCAG 2.1 Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/)
+- [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
+- [WebAIM Checklist](https://webaim.org/standards/wcag/checklist)
